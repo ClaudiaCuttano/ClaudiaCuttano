@@ -12,6 +12,14 @@ ADDITIONAL_REPOSITORIES = [
     ("visinf", "MARCO"),
 ]
 
+STAR_REPOSITORIES = [
+    ("visinf", "INSID3"),
+    ("visinf", "MARCO"),
+    ("ClaudiaCuttano", "SAMWISE"),
+    ("ClaudiaCuttano", "SANSA"),
+    ("ga1i13o", "FoundYou"),
+]
+
 TOKEN = os.environ["GITHUB_TOKEN"]
 
 
@@ -77,7 +85,6 @@ for repository in repositories:
         continue
 
     counted_repositories.add(full_name)
-    total_stars += repository["stargazers_count"]
     total_forks += repository["forks_count"]
 
 for owner, repository_name in ADDITIONAL_REPOSITORIES:
@@ -91,8 +98,15 @@ for owner, repository_name in ADDITIONAL_REPOSITORIES:
         continue
 
     counted_repositories.add(full_name)
-    total_stars += repository["stargazers_count"]
     total_forks += repository["forks_count"]
+
+# Stars describe exactly the five selected research projects. Forks retain
+# the existing owned-repositories-plus-additional-repositories definition.
+star_repositories = {f"{owner}/{name}".lower() for owner, name in STAR_REPOSITORIES}
+total_stars = sum(
+    github_request(f"https://api.github.com/repos/{name}")["stargazers_count"]
+    for name in sorted(star_repositories)
+)
 
 total_commits = get_search_count(
     "commits",
